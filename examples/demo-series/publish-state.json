@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "seriesId": "001-design-systems-60s",
+  "title": "Design Systems in 60s",
+  "seriesDir": "./examples/demo-series",
+  "baseDir": "./examples/demo-series/out",
+  "syncMarkdown": "posting-plan.md",
+  "syncLocale": "en",
+  "updatedAt": "2026-12-28T09:30:00.000Z",
+  "clips": [
+    {
+      "id": "01",
+      "file": "ds-01-8px-grid-breaks_upload.mp4",
+      "dur": "54s",
+      "size": "18.4 MB",
+      "title": "Why strict 8px grids break dense toolbars",
+      "desc": "An 8px grid looks clean in a Figma deck and falls apart inside a compact inspector.\n\nKeep 8px for layout rhythm, drop to 4px inside controls and chips.\n\n#designsystems #uidesign #productdesign",
+      "pin": "Do you stick to strict 8px spacing or allow 4px inside compact controls?",
+      "status": {
+        "TT": "done",
+        "IG": "done",
+        "YT": "done",
+        "TG": "done"
+      },
+      "updatedAt": "2026-12-28T09:30:00.000Z"
+    },
+    {
+      "id": "02",
+      "file": "ds-02-semantic-dark-tokens_upload.mp4",
+      "dur": "58s",
+      "size": "21.1 MB",
+      "title": "Semantic dark mode tokens in 60 seconds",
+      "desc": "Inverting hex values gives you unreadable grey-on-grey cards.\n\nName tokens by role (surface, border-subtle, text-muted) so dark and light stay balanced.\n\n#designsystems #darkmode #css",
+      "pin": "Drop your favorite dark-mode background hex below — pure #000 or warm charcoal?",
+      "status": {
+        "TT": "scheduled",
+        "IG": "none",
+        "YT": "none",
+        "TG": "done"
+      },
+      "updatedAt": "2026-12-28T09:30:00.000Z"
+    }
+  ]
+}

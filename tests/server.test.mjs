@@ -111,9 +111,9 @@ test('store: atomic writes, preserved statuses, bounded sync, empty discovery, s
       bin: 'explorer.exe',
       args: ['/select,C:\\videos\\clip.mp4'],
     });
-    assert.deepEqual(store.revealCommandForPlatform('linux', '/home/user/videos/clip.mp4'), {
+    assert.deepEqual(store.revealCommandForPlatform('linux', '/var/media/videos/clip.mp4'), {
       bin: 'xdg-open',
-      args: ['/home/user/videos'],
+      args: ['/var/media/videos'],
     });
 
     // Upsert + bounded markdown sync
