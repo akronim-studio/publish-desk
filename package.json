@@ -1,0 +1,54 @@
+{
+  "name": "publish-desk",
+  "version": "1.0.0",
+  "description": "Local-first MCP App publishing control desk for short-form vertical video series (TikTok, Reels, Shorts, Telegram).",
+  "license": "MIT",
+  "type": "module",
+  "author": {
+    "name": "David Akronim",
+    "url": "https://akronim-studio.pages.dev"
+  },
+  "homepage": "https://publish-desk.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/akronim-studio/publish-desk.git"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-app",
+    "sep-1865",
+    "antigravity",
+    "plugin",
+    "tiktok",
+    "reels",
+    "shorts",
+    "telegram",
+    "local-first"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:ui": "vite build",
+    "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node20 --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\" --outfile=dist/server.mjs",
+    "build": "npm run typecheck && npm run build:ui && npm run build:server",
+    "build:site": "vite build --config vite.site.config.ts",
+    "dev:site": "vite --config vite.site.config.ts",
+    "preview:site": "vite preview --config vite.site.config.ts --port 4173 --strictPort",
+    "test": "node --test tests/*.test.mjs",
+    "check:pii": "node scripts/pii-check.mjs",
+    "pack:plugin": "node scripts/pack-plugin.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/sdk": "^1.12.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vite-plugin-singlefile": "^2.0.2"
+  }
+}

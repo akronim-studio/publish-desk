@@ -1,0 +1,18 @@
+{
+  "name": "publish-desk",
+  "displayName": "Publish Desk",
+  "version": "1.0.0",
+  "description": "Local-first publishing control desk for short-form vertical video (TikTok, Reels, Shorts, Telegram): shared publish-state.json across AI chats, 00:00 covers, 1-click copy, and cross-platform file reveal.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "David Akronim",
+    "url": "https://akronim-studio.pages.dev"
+  },
+  "homepage": "https://publish-desk.pages.dev",
+  "repository": "https://github.com/akronim-studio/publish-desk",
+  "suggestedPrompts": [
+    "Open Publish Desk and show the release status of the current series",
+    "Which clips are still unposted on TikTok and YouTube Shorts?",
+    "Mark clip 02 as scheduled on Reels and done on TikTok"
+  ]
+}

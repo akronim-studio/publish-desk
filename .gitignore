@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-site/
+release/
+.data/
+.pii-blocklist.local
+.DS_Store
+*.log
+*.tmp
