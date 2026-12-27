@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SKIP_DIRS = new Set(['node_modules', '.git', 'release', '.data']);
+const SKIP_DIRS = new Set(['node_modules', '.git', 'release', '.data', '.board']);
 const SKIP_FILES = new Set(['package-lock.json']);
 const TEXT_EXTENSIONS = new Set([
   '.ts',
