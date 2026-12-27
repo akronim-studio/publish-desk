@@ -4,7 +4,7 @@ Local-first **MCP App** (`SEP-1865`) publishing control desk for short-form vert
 
 One local `publish-state.json` file shared between your side-pane UI and every AI chat — no cloud accounts, no OAuth, no monthly scheduler fees.
 
-**[Live Interactive Demo & Case Study →](https://publish-desk.pages.dev)** · [По-русски ниже](#русский)
+**[Live Interactive Demo & Case Study →](https://publish-desk-bv9.pages.dev)** · [По-русски ниже](#русский)
 
 ---
 
@@ -120,7 +120,7 @@ npm run pack:plugin  # stage distributable plugin bundle -> release/
 - Единый файл `publish-state.json` синхронизирует статусы между боковой панелью и всеми чатами с AI-агентом.
 - Автоматически обновляет сводку статусов в `posting-plan.md` строго между маркерами `<!-- publish-desk-sync:start/end -->`, не трогая ваши заметки.
 - Переключатель языка `EN / RU` встроен прямо в интерфейс.
-- **[Открыть живое демо в браузере →](https://publish-desk.pages.dev)**
+- **[Открыть живое демо в браузере →](https://publish-desk-bv9.pages.dev)**
 
 ---
 
