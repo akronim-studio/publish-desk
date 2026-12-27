@@ -226,6 +226,15 @@ test('mcp stdio: empty-state onboarding, visibility metadata, entrypoints, and f
     assert.equal(resources.resources[0].uri, 'ui://publish-desk/app.html');
     assert.equal(resources.resources[0].mimeType, 'text/html;profile=mcp-app');
 
+    const resRead = await client.readResource({ uri: 'ui://publish-desk/app.html' });
+    const htmlText = resRead.contents[0].text;
+    assert.equal(resRead.contents[0].mimeType, 'text/html;profile=mcp-app');
+    assert.ok(htmlText.includes('Publish Desk'));
+    assert.ok(Buffer.byteLength(htmlText, 'utf8') < 650 * 1024, 'Single-file bundle must stay under 650 KB uncompressed');
+    assert.equal(htmlText.includes('gstatic.com'), false, 'Bundle must not load external fonts');
+    assert.equal(htmlText.includes('fonts.googleapis.com'), false, 'Bundle must not load external stylesheets');
+    assert.equal(/<script[^>]+src=["']https?:/i.test(htmlText), false, 'Bundle must not load external scripts');
+
     const toolsRes = await client.listTools();
     const byName = new Map(toolsRes.tools.map((t) => [t.name, t]));
     const openTool = byName.get('open_publish_desk');
