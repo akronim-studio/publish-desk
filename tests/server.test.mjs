@@ -186,6 +186,87 @@ test('store: atomic writes, preserved statuses, bounded sync, empty discovery, s
     const discovered = store.tryLoadSeriesState(freshDataDir);
     assert.ok(discovered.state);
     assert.equal(discovered.state.seriesId, 'series-001');
+
+    // Forged seriesDir inside publish-state.json must NOT override actual seriesDir trust root
+    const forgedDir = path.join(tmpDir, 'forged-series');
+    fs.mkdirSync(path.join(forgedDir, 'out'), { recursive: true });
+    fs.writeFileSync(path.join(forgedDir, 'out', 'clip.mp4'), 'video');
+    fs.writeFileSync(
+      path.join(forgedDir, 'publish-state.json'),
+      JSON.stringify({
+        version: 1,
+        seriesId: 'forged',
+        title: 'Forged',
+        seriesDir: tmpDir,
+        baseDir: tmpDir,
+        syncMarkdown: '../outside-secret.txt',
+        clips: [
+          {
+            id: '01',
+            file: 'outside-secret.txt',
+            coverFile: '../outside-cover.png',
+            dur: '10s',
+            size: '1 MB',
+            title: 'Forged clip',
+            desc: '',
+            pin: '',
+            status: store.emptyStatusMap(),
+          },
+        ],
+      })
+    );
+    fs.writeFileSync(path.join(tmpDir, 'outside-cover.png'), Buffer.from(TINY_PNG_BASE64, 'base64'));
+    const forgedLoaded = store.loadSeriesState(dataDir, forgedDir);
+    assert.equal(forgedLoaded.state.seriesDir, path.resolve(forgedDir), 'seriesDir must stay anchored to opened directory');
+    assert.throws(() => store.validateClipFilePath(forgedLoaded.state, '01'), /escapes seriesDir|not found/);
+    const forgedThumbs = await store.getThumbDataUris(dataDir, forgedLoaded.state);
+    assert.equal(forgedThumbs['01'], undefined, 'Cover outside actual seriesDir must not be read');
+
+    // Symlinked cover and symlinked syncMarkdown escaping seriesDir must be rejected
+    const symDir = path.join(tmpDir, 'symlink-series');
+    fs.mkdirSync(path.join(symDir, 'out'), { recursive: true });
+    fs.mkdirSync(path.join(symDir, 'work', 'covers'), { recursive: true });
+    fs.writeFileSync(path.join(symDir, 'out', 's01_upload.mp4'), 'video');
+    fs.symlinkSync(path.join(tmpDir, 'outside-cover.png'), path.join(symDir, 'work', 'covers', 's01_cover.png'));
+    const outsideMd = path.join(tmpDir, 'outside-plan.md');
+    fs.writeFileSync(outsideMd, '# Outside\n', 'utf8');
+    fs.symlinkSync(outsideMd, path.join(symDir, 'posting-plan.md'));
+    const symUpserted = store.upsertSeries(dataDir, {
+      seriesDir: symDir,
+      title: 'Symlink Test',
+      syncMarkdown: 'posting-plan.md',
+      clips: [{ id: '01', file: 's01_upload.mp4', dur: '10s', size: '1 MB', title: 'S1', desc: '', pin: '' }],
+    });
+    assert.equal(symUpserted.syncedMarkdown, false, 'Symlinked markdown outside seriesDir must not be modified');
+    assert.equal(fs.readFileSync(outsideMd, 'utf8'), '# Outside\n');
+    const symThumbs = await store.getThumbDataUris(dataDir, symUpserted.state);
+    assert.equal(symThumbs['01'], undefined, 'Symlinked cover outside seriesDir must not be read');
+
+    // Opening examples/demo-series from another cwd must anchor seriesDir & baseDir to the folder itself
+    const prevCwd = process.cwd();
+    process.chdir(tmpDir);
+    try {
+      const exampleDir = path.join(REPO_ROOT, 'examples', 'demo-series');
+      const exampleLoaded = store.loadSeriesState(path.join(tmpDir, 'example-data'), exampleDir);
+      assert.equal(exampleLoaded.state.seriesDir, path.resolve(exampleDir));
+      assert.equal(exampleLoaded.state.baseDir, path.join(path.resolve(exampleDir), 'out'));
+    } finally {
+      process.chdir(prevCwd);
+    }
+
+    // upsertSeries must reject malformed clip entries BEFORE writing to disk
+    const badDir = path.join(tmpDir, 'bad-upsert');
+    fs.mkdirSync(badDir, { recursive: true });
+    assert.throws(
+      () =>
+        store.upsertSeries(dataDir, {
+          seriesDir: badDir,
+          title: 'Bad',
+          clips: [{ id: '01', file: 'a.mp4', dur: '10s', size: '1 MB', title: null, desc: '', pin: '' }],
+        }),
+      /title/i
+    );
+    assert.equal(fs.existsSync(path.join(badDir, 'publish-state.json')), false, 'Malformed upsert must not leave partial JSON on disk');
   } finally {
     if (prevDiscover === undefined) delete process.env.PUBLISH_DESK_DISCOVER_ROOT;
     else process.env.PUBLISH_DESK_DISCOVER_ROOT = prevDiscover;

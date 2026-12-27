@@ -167,7 +167,7 @@ export class DemoTransport implements DeskTransport {
   async setStatus(
     seriesDir: string,
     clipId: string,
-    status: PlatformStatusMap
+    status: Partial<PlatformStatusMap>
   ): Promise<SaveStatusResult> {
     const bundle = this.getBundle(seriesDir);
     const clip = bundle.state.clips.find((c) => c.id === clipId);
@@ -175,7 +175,7 @@ export class DemoTransport implements DeskTransport {
       throw new Error(`Clip "${clipId}" not found`);
     }
     const now = new Date().toISOString();
-    clip.status = { ...status };
+    clip.status = { ...clip.status, ...status };
     clip.updatedAt = now;
     bundle.state.updatedAt = now;
     this.mtimeMs = Date.now();

@@ -284,20 +284,44 @@ installTabMcp.addEventListener('click', () => {
   renderInstall();
 });
 
+function copyToClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard
+      .writeText(text)
+      .then(() => true)
+      .catch(() => fallbackCopyText(text));
+  }
+  return Promise.resolve(fallbackCopyText(text));
+}
+
+function fallbackCopyText(text: string): boolean {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  document.body.removeChild(ta);
+  return ok;
+}
+
 copyInstallBtn.addEventListener('click', () => {
   const s = getSiteStrings(currentLocale);
   const text = installTab === 'ag' ? ANTIGRAVITY_SNIPPET : MCP_SNIPPET;
-  const done = () => {
+  void copyToClipboard(text).then((ok) => {
+    if (!ok) return;
     copyInstallBtn.textContent = s.copiedSnippet;
     window.setTimeout(() => {
       copyInstallBtn.textContent = getSiteStrings(currentLocale).copySnippet;
     }, 1500);
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).then(done).catch(done);
-  } else {
-    done();
-  }
+  });
 });
 
 renderSiteCopy();

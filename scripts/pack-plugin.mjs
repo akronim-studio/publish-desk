@@ -47,6 +47,10 @@ try {
   execFileSync('zip', ['-rq', zipPath, 'publish-desk'], { cwd: releaseDir });
   const sizeKb = (fs.statSync(zipPath).size / 1024).toFixed(1);
   console.log(`Packed plugin release: release/publish-desk-v${version}.zip (${sizeKb} KB)`);
-} catch {
+} catch (err) {
+  if (process.env.CI) {
+    console.error('Failed to create release zip archive in CI:', err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  }
   console.log(`Staged plugin folder: release/publish-desk (install "zip" CLI to create archive)`);
 }

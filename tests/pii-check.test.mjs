@@ -38,10 +38,10 @@ test('pii-check: passes clean repo and blocks machine paths, private package.jso
     assert.ok(privRes.findings.some((f) => f.rule === 'package-private'));
     fs.writeFileSync(path.join(tmpDir, 'package.json'), JSON.stringify({ name: 'demo', license: 'MIT' }), 'utf8');
 
-    // External font/script inside dist/index.html violates strict MCP App CSP
+    // External font/script/CSS url inside dist/index.html violates strict MCP App CSP
     fs.writeFileSync(
       path.join(tmpDir, 'dist', 'index.html'),
-      '<html><link href="https://fonts.googleapis.com/css2?family=Inter"></html>',
+      '<html><style>body{background:url(https://cdn.jsdelivr.net/bg.png)}</style></html>',
       'utf8'
     );
     const cspRes = mod.runAudit(tmpDir);
@@ -49,11 +49,12 @@ test('pii-check: passes clean repo and blocks machine paths, private package.jso
     assert.ok(cspRes.findings.some((f) => f.rule === 'mcp-app-external-url'));
     fs.writeFileSync(path.join(tmpDir, 'dist', 'index.html'), '<html><body>Publish Desk</body></html>', 'utf8');
 
-    // Extra personal term passed via env / options
-    fs.writeFileSync(path.join(tmpDir, 'server', 'extra.ts'), '// Secret-Codename internal note\n', 'utf8');
+    // Extra personal term passed via env / options must ALSO scan scripts/pii-check.mjs itself
+    fs.mkdirSync(path.join(tmpDir, 'scripts'), { recursive: true });
+    fs.writeFileSync(path.join(tmpDir, 'scripts', 'pii-check.mjs'), '// Secret-Codename leak\n', 'utf8');
     const extraRes = mod.runAudit(tmpDir, { extraTerms: ['secret-codename'] });
     assert.equal(extraRes.ok, false);
-    assert.ok(extraRes.findings.some((f) => f.rule === 'extra-blocklist-term'));
+    assert.ok(extraRes.findings.some((f) => f.rule === 'extra-blocklist-term' && f.file === 'scripts/pii-check.mjs'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

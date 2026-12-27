@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -140,7 +140,11 @@ function parseSyncLocale(value: unknown): SyncLocale | undefined {
   return value === 'en' || value === 'ru' ? value : undefined;
 }
 
-function validateSeriesState(parsed: unknown, expectedFile: string): SeriesState {
+function validateSeriesState(
+  parsed: unknown,
+  expectedFile: string,
+  actualSeriesDir: string
+): SeriesState {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error(`Corrupt publish-state.json at ${expectedFile}: root must be an object`);
   }
@@ -187,13 +191,17 @@ function validateSeriesState(parsed: unknown, expectedFile: string): SeriesState
   });
 
   const syncLocale = parseSyncLocale(obj.syncLocale);
+  const expandedBaseDir = expandTilde(obj.baseDir);
+  const resolvedBaseDir = path.isAbsolute(expandedBaseDir)
+    ? path.resolve(expandedBaseDir)
+    : path.resolve(actualSeriesDir, expandedBaseDir);
 
   return {
     version: 1,
     seriesId: obj.seriesId,
     title: obj.title,
-    seriesDir: normalizeSeriesDir(obj.seriesDir),
-    baseDir: path.resolve(expandTilde(obj.baseDir)),
+    seriesDir: actualSeriesDir,
+    baseDir: resolvedBaseDir,
     ...(typeof obj.syncMarkdown === 'string' && obj.syncMarkdown.trim()
       ? { syncMarkdown: obj.syncMarkdown }
       : {}),
@@ -204,9 +212,13 @@ function validateSeriesState(parsed: unknown, expectedFile: string): SeriesState
 }
 
 function readStateFromDisk(seriesDir: string): { state: SeriesState; mtimeMs: number; filePath: string } {
-  const filePath = stateFilePath(seriesDir);
+  const actualSeriesDir = normalizeSeriesDir(seriesDir);
+  const filePath = stateFilePath(actualSeriesDir);
   if (!fs.existsSync(filePath)) {
     throw new Error(`Series state not found: ${filePath}`);
+  }
+  if (!isRealPathInsideDir(filePath, actualSeriesDir)) {
+    throw new Error(`Access denied: publish-state.json symlink escapes seriesDir (${filePath})`);
   }
   let raw: string;
   let stat: fs.Stats;
@@ -222,7 +234,7 @@ function readStateFromDisk(seriesDir: string): { state: SeriesState; mtimeMs: nu
   } catch (err) {
     throw new Error(`Invalid JSON in ${filePath}: ${err instanceof Error ? err.message : String(err)}`);
   }
-  const state = validateSeriesState(parsed, filePath);
+  const state = validateSeriesState(parsed, filePath, actualSeriesDir);
   return { state, mtimeMs: stat.mtimeMs, filePath };
 }
 
@@ -450,8 +462,11 @@ export function upsertSeries(
   if (!fs.existsSync(seriesDir)) {
     throw new Error(`seriesDir does not exist: ${seriesDir}`);
   }
-  const baseDir = input.baseDir
-    ? path.resolve(expandTilde(input.baseDir))
+  const expandedInputBase = input.baseDir ? expandTilde(input.baseDir) : '';
+  const baseDir = expandedInputBase
+    ? path.isAbsolute(expandedInputBase)
+      ? path.resolve(expandedInputBase)
+      : path.resolve(seriesDir, expandedInputBase)
     : path.join(seriesDir, 'out');
   const filePath = stateFilePath(seriesDir);
 
@@ -472,32 +487,48 @@ export function upsertSeries(
     existing?.seriesId ||
     path.basename(seriesDir);
 
-  const clips: ClipEntry[] = input.clips.map((item) => {
-    if (!item.id || !item.id.trim()) {
-      throw new Error('Every clip must have a non-empty id');
+  const clips: ClipEntry[] = input.clips.map((rawItem, idx) => {
+    if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) {
+      throw new Error(`Clip at index ${idx} must be an object`);
     }
-    if (!item.file || !item.file.trim()) {
-      throw new Error(`Clip "${item.id}" must have a non-empty file`);
+    const item = rawItem as unknown as Record<string, unknown>;
+    if (typeof item.id !== 'string' || !item.id.trim()) {
+      throw new Error(`Clip at index ${idx} must have a non-empty string id`);
     }
-    const prev = existingById.get(item.id);
+    if (typeof item.file !== 'string' || !item.file.trim()) {
+      throw new Error(`Clip "${item.id}" must have a non-empty string file`);
+    }
+    for (const field of ['dur', 'size', 'title', 'desc', 'pin'] as const) {
+      if (typeof item[field] !== 'string') {
+        throw new Error(`Clip "${item.id}" field "${field}" must be a string`);
+      }
+    }
+    const clipId = item.id;
+    const prev = existingById.get(clipId);
     const mergedStatus = item.status
       ? normalizeStatusMap(item.status, prev?.status ?? emptyStatusMap())
       : prev
         ? { ...prev.status }
         : emptyStatusMap();
 
-    const coverFile = item.coverFile ?? prev?.coverFile;
-    const scheduledAt = item.scheduledAt ?? prev?.scheduledAt;
+    const coverFile =
+      typeof item.coverFile === 'string' && item.coverFile.trim()
+        ? item.coverFile
+        : prev?.coverFile;
+    const scheduledAt =
+      typeof item.scheduledAt === 'string' && item.scheduledAt.trim()
+        ? item.scheduledAt
+        : prev?.scheduledAt;
     const updatedAt = prev?.updatedAt;
 
     return {
-      id: item.id,
+      id: clipId,
       file: item.file,
-      dur: item.dur,
-      size: item.size,
-      title: item.title,
-      desc: item.desc,
-      pin: item.pin,
+      dur: item.dur as string,
+      size: item.size as string,
+      title: item.title as string,
+      desc: item.desc as string,
+      pin: item.pin as string,
       ...(coverFile ? { coverFile } : {}),
       ...(scheduledAt ? { scheduledAt } : {}),
       status: mergedStatus,
@@ -561,31 +592,66 @@ export function revealCommandForPlatform(
 
 export async function revealPathInFileManager(absPath: string): Promise<void> {
   const cmd = revealCommandForPlatform(process.platform, absPath);
-  await execFileAsync(cmd.bin, cmd.args);
+  if (process.platform === 'darwin') {
+    await execFileAsync(cmd.bin, cmd.args);
+    return;
+  }
+  // On Windows (explorer.exe often returns exit code 1 even on success) and Linux
+  // (xdg-open can keep stdio pipes open), launch detached and resolve once spawned.
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(cmd.bin, cmd.args, { detached: true, stdio: 'ignore' });
+    child.once('error', reject);
+    child.once('spawn', () => {
+      child.unref();
+      resolve();
+    });
+  });
+}
+
+let cachedFfmpegKey: string | null = null;
+let cachedFfmpegBin: string | null = null;
+
+function isRegularFile(filePath: string): boolean {
+  try {
+    return fs.statSync(filePath).isFile();
+  } catch {
+    return false;
+  }
 }
 
 function resolveFfmpegBin(): string | null {
   const envBin = process.env.PUBLISH_DESK_FFMPEG;
+  const pathEnv = process.env.PATH || '';
+  const cacheKey = `${envBin ?? ''}\0${pathEnv}`;
+  if (cachedFfmpegKey === cacheKey) {
+    return cachedFfmpegBin;
+  }
+
+  let resolved: string | null = null;
   if (envBin !== undefined) {
     const trimmed = envBin.trim();
-    return trimmed && fs.existsSync(trimmed) ? trimmed : null;
-  }
+    resolved = trimmed && isRegularFile(trimmed) ? trimmed : null;
+  } else {
+    const exeName = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
+    const searchDirs = pathEnv.split(path.delimiter).filter(Boolean);
+    if (process.platform === 'darwin') {
+      for (const extra of ['/opt/homebrew/bin', '/usr/local/bin']) {
+        if (!searchDirs.includes(extra)) searchDirs.push(extra);
+      }
+    }
 
-  const exeName = process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg';
-  const searchDirs = (process.env.PATH || '').split(path.delimiter).filter(Boolean);
-  if (process.platform === 'darwin') {
-    for (const extra of ['/opt/homebrew/bin', '/usr/local/bin']) {
-      if (!searchDirs.includes(extra)) searchDirs.push(extra);
+    for (const dir of searchDirs) {
+      const candidate = path.join(dir, exeName);
+      if (isRegularFile(candidate)) {
+        resolved = candidate;
+        break;
+      }
     }
   }
 
-  for (const dir of searchDirs) {
-    const candidate = path.join(dir, exeName);
-    if (fs.existsSync(candidate)) {
-      return candidate;
-    }
-  }
-  return null;
+  cachedFfmpegKey = cacheKey;
+  cachedFfmpegBin = resolved;
+  return resolved;
 }
 
 function findCoverCandidate(state: SeriesState, clip: ClipEntry): string | null {

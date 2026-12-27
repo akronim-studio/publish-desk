@@ -30,8 +30,8 @@ export interface DeskTransport {
   connect(handlers: DeskTransportHandlers): Promise<void>;
   getState(seriesDir?: string): Promise<DeskPayload>;
   getThumbs(seriesDir: string): Promise<Record<string, string>>;
-  setStatus(seriesDir: string, clipId: string, status: PlatformStatusMap): Promise<SaveStatusResult>;
-  revealFile(seriesDir: string, clipId: string, fullPath: string): Promise<RevealResult>;
+  setStatus(seriesDir: string, clipId: string, status: Partial<PlatformStatusMap>): Promise<SaveStatusResult>;
+  revealFile(seriesDir: string, clipId: string, fullPath: string, osPlatform?: string): Promise<RevealResult>;
 }
 
 export class McpAppTransport implements DeskTransport {
@@ -104,7 +104,7 @@ export class McpAppTransport implements DeskTransport {
   async setStatus(
     seriesDir: string,
     clipId: string,
-    status: PlatformStatusMap
+    status: Partial<PlatformStatusMap>
   ): Promise<SaveStatusResult> {
     const res = await this.app.callServerTool({
       name: 'app_set_status',
@@ -122,18 +122,29 @@ export class McpAppTransport implements DeskTransport {
     return sc;
   }
 
-  async revealFile(seriesDir: string, clipId: string, fullPath: string): Promise<RevealResult> {
+  async revealFile(
+    seriesDir: string,
+    clipId: string,
+    fullPath: string,
+    osPlatform = 'darwin'
+  ): Promise<RevealResult> {
+    const fallbackCommand =
+      osPlatform === 'darwin'
+        ? `open -R "${fullPath}"`
+        : osPlatform === 'win32'
+          ? `explorer /select,"${fullPath}"`
+          : fullPath;
     try {
       const res = await this.app.callServerTool({
         name: 'app_reveal_file',
         arguments: { seriesDir, clipId },
       });
       if ((res as { isError?: boolean }).isError) {
-        return { ok: false, copyCommand: `open -R "${fullPath}"` };
+        return { ok: false, copyCommand: fallbackCommand };
       }
       return { ok: true };
     } catch {
-      return { ok: false, copyCommand: `open -R "${fullPath}"` };
+      return { ok: false, copyCommand: fallbackCommand };
     }
   }
 }

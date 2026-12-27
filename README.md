@@ -39,7 +39,7 @@ cd ~/.gemini/config/plugins/publish-desk
 npm ci && npm run build
 ```
 
-Or download a prebuilt `publish-desk-vX.Y.Z.zip` from [GitHub Releases](https://github.com/akronim-studio/publish-desk/releases) and extract it to `~/.gemini/config/plugins/publish-desk`.
+Or download a prebuilt `publish-desk-vX.Y.Z.zip` from [GitHub Releases](https://github.com/akronim-studio/publish-desk/releases) and extract it into `~/.gemini/config/plugins/` (the archive already contains the top-level `publish-desk/` directory).
 
 Optional auto-discovery of series folders containing `publish-state.json`:
 

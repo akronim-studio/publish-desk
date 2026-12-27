@@ -50,6 +50,12 @@
   color: inherit;
 }
 
+.pd-root button:focus-visible,
+.pd-root select:focus-visible {
+  outline: 2px solid var(--pd-primary);
+  outline-offset: 2px;
+}
+
 .pd-root .pd-hidden {
   display: none !important;
 }
@@ -99,6 +105,20 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.pd-root .pd-empty-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pd-root .pd-empty-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .pd-root .pd-empty-title {

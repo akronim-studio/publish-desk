@@ -85,7 +85,16 @@ const TEMPLATE_HTML = `
     <div data-pd="errorView" class="pd-state-card pd-error pd-hidden"></div>
     <div data-pd="emptyView" class="pd-empty-wrap pd-hidden">
       <div class="pd-empty-card">
-        <h2 data-pd="emptyTitle" class="pd-empty-title"></h2>
+        <div class="pd-empty-top">
+          <h2 data-pd="emptyTitle" class="pd-empty-title"></h2>
+          <div class="pd-empty-top-actions">
+            <button data-pd="emptyRefreshBtn" type="button" class="pd-btn pd-btn-secondary pd-btn-sm"></button>
+            <div data-pd="emptyLangToggle" class="pd-lang-toggle" role="group" aria-label="Language">
+              <button data-pd-lang="en" type="button" class="pd-lang-btn">EN</button>
+              <button data-pd-lang="ru" type="button" class="pd-lang-btn">RU</button>
+            </div>
+          </div>
+        </div>
         <p data-pd="emptyBody" class="pd-empty-body"></p>
         <div class="pd-empty-prompt-head">
           <span data-pd="emptyPromptLabel" class="pd-step-label"></span>
@@ -218,6 +227,8 @@ export function mountPublishDesk(
   const errorView = q<HTMLDivElement>('errorView');
   const emptyView = q<HTMLDivElement>('emptyView');
   const emptyTitle = q<HTMLHeadingElement>('emptyTitle');
+  const emptyRefreshBtn = q<HTMLButtonElement>('emptyRefreshBtn');
+  const emptyLangToggle = q<HTMLDivElement>('emptyLangToggle');
   const emptyBody = q<HTMLParagraphElement>('emptyBody');
   const emptyPromptLabel = q<HTMLSpanElement>('emptyPromptLabel');
   const copyPromptBtn = q<HTMLButtonElement>('copyPromptBtn');
@@ -261,6 +272,7 @@ export function mountPublishDesk(
   const showLocaleToggle = options.showLocaleToggle ?? transport.mode === 'mcp';
   if (!showLocaleToggle) {
     langToggle.classList.add('pd-hidden');
+    emptyLangToggle.classList.add('pd-hidden');
   }
 
   let locale: Locale = options.initialLocale ?? 'en';
@@ -341,6 +353,7 @@ export function mountPublishDesk(
     emptyView.classList.remove('pd-hidden');
 
     emptyTitle.textContent = s.emptyTitle;
+    emptyRefreshBtn.textContent = s.refreshBtn;
     emptyBody.textContent = s.emptyBody;
     emptyPromptLabel.textContent = s.emptyPromptLabel;
     copyPromptBtn.dataset.label = s.copyStarterPrompt;
@@ -557,11 +570,8 @@ export function mountPublishDesk(
       btn.innerHTML = `<span class="pd-chip-icon">${PLATFORM_SVG[p.key]}</span><span>${label}</span>${stIcon}`;
       btn.addEventListener('click', () => {
         const idx = CYCLE.indexOf(clip.status[p.key]);
-        const nextStatus: PlatformStatusMap = {
-          ...clip.status,
-          [p.key]: CYCLE[(idx + 1) % CYCLE.length],
-        };
-        void commitClipStatus(clip.id, nextStatus);
+        const nextVal = CYCLE[(idx + 1) % CYCLE.length];
+        void commitClipStatus(clip.id, { [p.key]: nextVal });
       });
       chipsEl.appendChild(btn);
     }
@@ -585,7 +595,11 @@ export function mountPublishDesk(
     const vis = visibleClips();
     const idx = Math.max(0, vis.findIndex((c) => c.id === activeId));
     const clip = vis[idx];
-    if (!clip) return;
+    if (!clip) {
+      detailPane.classList.add('pd-hidden');
+      return;
+    }
+    detailPane.classList.remove('pd-hidden');
 
     cardPoster.src = thumbs[clip.id] || EMPTY_POSTER;
     cardPoster.dataset.thumbId = clip.id;
@@ -733,7 +747,7 @@ export function mountPublishDesk(
     }
   }
 
-  async function commitClipStatus(clipId: string, nextStatus: PlatformStatusMap): Promise<void> {
+  async function commitClipStatus(clipId: string, patch: Partial<PlatformStatusMap>): Promise<void> {
     if (!state) return;
     const s = getStrings(locale);
     const clip = state.clips.find((c) => c.id === clipId);
@@ -744,13 +758,13 @@ export function mountPublishDesk(
     const seq = (clipWriteSeq.get(clipId) ?? 0) + 1;
     clipWriteSeq.set(clipId, seq);
 
-    clip.status = { ...nextStatus };
+    clip.status = { ...clip.status, ...patch };
     render();
     options.onStateChange?.(state, activeId);
     setSaveNotice(s.saving, 'idle');
 
     try {
-      const saved = await transport.setStatus(seriesDir, clipId, nextStatus);
+      const saved = await transport.setStatus(seriesDir, clipId, patch);
       if (destroyed || clipWriteSeq.get(clipId) !== seq) return;
       if (state && state.seriesDir === seriesDir) {
         const current = state.clips.find((c) => c.id === clipId);
@@ -774,7 +788,7 @@ export function mountPublishDesk(
   async function handleRevealFile(clipId: string, fullPath: string): Promise<void> {
     if (!state) return;
     const s = getStrings(locale);
-    const res = await transport.revealFile(state.seriesDir, clipId, fullPath);
+    const res = await transport.revealFile(state.seriesDir, clipId, fullPath, osPlatform);
     if (res.ok) {
       flashButton(revealBtn, res.flashLabel ?? revealSuccessLabel(locale, osPlatform));
     } else if (res.copyCommand) {
@@ -826,8 +840,12 @@ export function mountPublishDesk(
     }
   };
 
+  const onEmptyRefreshClick = () => {
+    void fetchLatestState(undefined, true);
+  };
+
   const scheduleRefresh = () => {
-    if (!state || transport.mode !== 'mcp' || destroyed) return;
+    if (!hasReceivedPayload || transport.mode !== 'mcp' || destroyed) return;
     if (refreshDebounce !== undefined) window.clearTimeout(refreshDebounce);
     refreshDebounce = window.setTimeout(() => {
       void fetchLatestState(state?.seriesDir, false);
@@ -846,6 +864,8 @@ export function mountPublishDesk(
   mNextBtn.addEventListener('click', onNextClick);
   seriesSelect.addEventListener('change', onSeriesChange);
   langToggle.addEventListener('click', onLangClick);
+  emptyLangToggle.addEventListener('click', onLangClick);
+  emptyRefreshBtn.addEventListener('click', onEmptyRefreshClick);
 
   if (transport.mode === 'mcp') {
     window.addEventListener('focus', scheduleRefresh);
@@ -918,6 +938,8 @@ export function mountPublishDesk(
       mNextBtn.removeEventListener('click', onNextClick);
       seriesSelect.removeEventListener('change', onSeriesChange);
       langToggle.removeEventListener('click', onLangClick);
+      emptyLangToggle.removeEventListener('click', onLangClick);
+      emptyRefreshBtn.removeEventListener('click', onEmptyRefreshClick);
       if (transport.mode === 'mcp') {
         window.removeEventListener('focus', scheduleRefresh);
         document.removeEventListener('visibilitychange', onVisibilityChange);

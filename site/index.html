@@ -202,7 +202,7 @@
         </div>
 
         <div class="cs-diagram-card">
-          <svg class="cs-arch-svg" viewBox="0 0 920 210" role="img" aria-label="Publish Desk MCP Apps Architecture">
+          <svg class="cs-arch-svg" viewBox="0 0 1000 220" role="img" aria-label="Publish Desk MCP Apps Architecture">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 1 2 L 9 5 L 1 8 z" fill="currentColor" />
@@ -211,41 +211,41 @@
 
             <!-- Node 1: Host / Agent -->
             <g class="cs-svg-node">
-              <rect x="12" y="24" width="200" height="82" rx="12" class="cs-svg-box" />
-              <text id="svgHostTitle" x="112" y="58" text-anchor="middle" class="cs-svg-title"></text>
-              <text id="svgHostSub" x="112" y="80" text-anchor="middle" class="cs-svg-sub"></text>
+              <rect x="10" y="22" width="256" height="84" rx="12" class="cs-svg-box" />
+              <text id="svgHostTitle" x="138" y="56" text-anchor="middle" class="cs-svg-title"></text>
+              <text id="svgHostSub" x="138" y="79" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
             <!-- Node 2: MCP Server -->
             <g class="cs-svg-node">
-              <rect x="356" y="24" width="212" height="82" rx="12" class="cs-svg-box cs-svg-box-accent" />
-              <text id="svgServerTitle" x="462" y="58" text-anchor="middle" class="cs-svg-title"></text>
-              <text id="svgServerSub" x="462" y="80" text-anchor="middle" class="cs-svg-sub"></text>
+              <rect x="374" y="22" width="252" height="84" rx="12" class="cs-svg-box cs-svg-box-accent" />
+              <text id="svgServerTitle" x="500" y="56" text-anchor="middle" class="cs-svg-title"></text>
+              <text id="svgServerSub" x="500" y="79" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
             <!-- Node 3: Local SSOT -->
             <g class="cs-svg-node">
-              <rect x="708" y="24" width="200" height="82" rx="12" class="cs-svg-box" />
-              <text id="svgDiskTitle" x="808" y="58" text-anchor="middle" class="cs-svg-title"></text>
-              <text id="svgDiskSub" x="808" y="80" text-anchor="middle" class="cs-svg-sub"></text>
+              <rect x="734" y="22" width="256" height="84" rx="12" class="cs-svg-box" />
+              <text id="svgDiskTitle" x="862" y="56" text-anchor="middle" class="cs-svg-title"></text>
+              <text id="svgDiskSub" x="862" y="79" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
             <!-- Node 4: Sandboxed UI -->
             <g class="cs-svg-node">
-              <rect x="296" y="136" width="332" height="62" rx="12" class="cs-svg-box" />
-              <text id="svgUiTitle" x="462" y="164" text-anchor="middle" class="cs-svg-title"></text>
-              <text id="svgUiSub" x="462" y="183" text-anchor="middle" class="cs-svg-sub"></text>
+              <rect x="326" y="142" width="348" height="64" rx="12" class="cs-svg-box" />
+              <text id="svgUiTitle" x="500" y="170" text-anchor="middle" class="cs-svg-title"></text>
+              <text id="svgUiSub" x="500" y="190" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
             <!-- Connectors -->
-            <line x1="216" y1="65" x2="350" y2="65" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-            <text x="283" y="54" text-anchor="middle" class="cs-svg-edge">JSON-RPC stdio</text>
+            <line x1="270" y1="64" x2="368" y2="64" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+            <text x="319" y="53" text-anchor="middle" class="cs-svg-edge">JSON-RPC stdio</text>
 
-            <line x1="572" y1="65" x2="702" y2="65" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-            <text x="637" y="54" text-anchor="middle" class="cs-svg-edge">atomic fsync</text>
+            <line x1="630" y1="64" x2="728" y2="64" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+            <text x="679" y="53" text-anchor="middle" class="cs-svg-edge">atomic fsync</text>
 
-            <line x1="462" y1="108" x2="462" y2="132" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
-            <text x="536" y="124" text-anchor="middle" class="cs-svg-edge">postMessage · app_*</text>
+            <line x1="500" y1="109" x2="500" y2="137" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+            <text x="580" y="128" text-anchor="middle" class="cs-svg-edge">postMessage · app_*</text>
           </svg>
         </div>
 

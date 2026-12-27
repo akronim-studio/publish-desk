@@ -70,16 +70,21 @@ test('DemoTransport: loads 2 series, generates SVG thumbs, persists status edits
     assert.ok(beforeMd.includes('# Release Plan'));
     assert.ok(beforeMd.includes('<!-- publish-desk-sync:start -->'));
 
+    // Partial setStatus must preserve concurrent updates on other platforms
     await transport.setStatus(initial.state.seriesDir, '04', {
       TT: 'done',
       IG: 'done',
       YT: 'scheduled',
       TG: 'none',
     });
+    const partialRes = await transport.setStatus(initial.state.seriesDir, '04', { TG: 'done' });
+    assert.equal(partialRes.clip.status.TT, 'done');
+    assert.equal(partialRes.clip.status.YT, 'scheduled');
+    assert.equal(partialRes.clip.status.TG, 'done');
 
     const afterMd = transport.getSyncMarkdownDocument('en');
     assert.ok(afterMd.includes('| `04` |'));
-    assert.ok(afterMd.includes('| ✓ | ✓ | sched | — |'));
+    assert.ok(afterMd.includes('| ✓ | ✓ | sched | ✓ |'));
 
     // Fresh instance with same storage restores persisted status
     const restored = new DemoTransport({ storage, locale: 'en' });

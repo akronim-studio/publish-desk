@@ -36,7 +36,8 @@ const GENERIC_RULES = [
 const MCP_CSP_RULES = [
   {
     rule: 'mcp-app-external-url',
-    pattern: /(?:fonts\.googleapis\.com|gstatic\.com|<script[^>]+src=["']https?:|<link[^>]+href=["']https?:)/gi,
+    pattern:
+      /(?:fonts\.googleapis\.com|gstatic\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|<script[^>]+src=["']https?:|<link[^>]+href=["']https?:|<(?:img|iframe)[^>]+src=["']https?:|@import\s+(?:url\()?["']?https?:|url\(["']?https?:)/gi,
     message: 'External network URL detected inside self-contained dist/index.html (violates strict MCP App CSP)',
   },
 ];
@@ -137,7 +138,7 @@ export function runAudit(rootDir, options = {}) {
       }
     }
 
-    if (extraTerms.length > 0 && !isSelf) {
+    if (extraTerms.length > 0) {
       const lower = content.toLowerCase();
       for (const term of extraTerms) {
         if (lower.includes(term.toLowerCase())) {

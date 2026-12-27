@@ -60,6 +60,13 @@ button {
   color: inherit;
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--cs-accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .cs-hidden {
   display: none !important;
 }
@@ -706,7 +713,7 @@ button {
 .cs-svg-sub {
   fill: var(--cs-muted);
   font-family: var(--cs-mono);
-  font-size: 11px;
+  font-size: 9.8px;
 }
 
 .cs-svg-edge {

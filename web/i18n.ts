@@ -86,6 +86,7 @@ export interface DeskStrings {
   emptyPromptLabel: string;
   emptyPromptText: string;
   copyStarterPrompt: string;
+  refreshBtn: string;
   emptyHint: string;
 }
 
@@ -137,6 +138,7 @@ const EN: DeskStrings = {
   emptyPromptText:
     'Connect my ./videos/001-launch folder to Publish Desk using upsert_series and sync status snapshots to posting-plan.md.',
   copyStarterPrompt: 'Copy prompt',
+  refreshBtn: 'Refresh',
   emptyHint: 'Publish Desk stores state locally in publish-state.json and never auto-publishes.',
 };
 
@@ -188,6 +190,7 @@ const RU: DeskStrings = {
   emptyPromptText:
     'Подключи папку ./videos/001-launch в Publish Desk через upsert_series и настрой автосинк статусов в posting-plan.md.',
   copyStarterPrompt: 'Копировать промпт',
+  refreshBtn: 'Обновить',
   emptyHint: 'Publish Desk хранит статусы локально в\u00a0publish-state.json и\u00a0никогда не\u00a0публикует без вашего подтверждения.',
 };
 
