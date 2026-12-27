@@ -3,6 +3,7 @@ dist/
 dist-site/
 release/
 .data/
+.board/
 .pii-blocklist.local
 .DS_Store
 *.log

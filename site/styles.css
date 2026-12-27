@@ -3,6 +3,8 @@
   --cs-bg: #0c0e12;
   --cs-surface: #13161c;
   --cs-surface-2: #191d26;
+  --cs-surface-hover: #171b23;
+  --cs-hairline: rgba(240, 242, 246, 0.11);
   --cs-border: #262b36;
   --cs-border-subtle: #1e222c;
   --cs-fg: #f0f2f6;
@@ -17,9 +19,11 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --cs-bg: #f8f8f6;
+  --cs-bg: #f6f6f3;
   --cs-surface: #ffffff;
   --cs-surface-2: #f1f3f6;
+  --cs-surface-hover: #fafbfc;
+  --cs-hairline: rgba(20, 23, 31, 0.11);
   --cs-border: #d8dde6;
   --cs-border-subtle: #e6e9f0;
   --cs-fg: #14171f;
@@ -75,12 +79,12 @@ button:focus-visible {
   width: 100%;
   max-width: 1120px;
   margin: 0 auto;
-  padding: 0 18px;
+  padding: 0 16px;
 }
 
 @media (min-width: 640px) {
   .cs-wrap {
-    padding: 0 28px;
+    padding: 0 32px;
   }
 }
 
@@ -89,17 +93,17 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 40;
-  border-bottom: 1px solid var(--cs-border-subtle);
-  background: color-mix(in srgb, var(--cs-bg) 88%, transparent);
+  border-bottom: 1px solid var(--cs-hairline);
+  background: color-mix(in srgb, var(--cs-bg) 90%, transparent);
   backdrop-filter: blur(12px);
 }
 
 .cs-nav-inner {
-  min-height: 60px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .cs-brand {
@@ -224,7 +228,7 @@ button:focus-visible {
 
 .cs-btn-outline {
   background: transparent;
-  padding: 6px 11px;
+  padding: 6px 12px;
   font-size: 12px;
   border-radius: 8px;
 }
@@ -234,44 +238,71 @@ button:focus-visible {
   opacity: 1;
 }
 
-/* Hero */
+/* Linear-Style 1px Hairline Bento Matrix */
+.cs-bento {
+  display: grid;
+  gap: 1px;
+  background: var(--cs-hairline);
+  border: 1px solid var(--cs-hairline);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.cs-bento-cell {
+  position: relative;
+  min-width: 0;
+  background: var(--cs-surface);
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+}
+
+.cs-bento-cell::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--cs-accent);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cs-bento:has(.cs-bento-cell:hover) .cs-bento-cell:not(:hover) {
+    opacity: 0.78;
+  }
+  .cs-bento-cell:hover {
+    background: var(--cs-surface-hover);
+  }
+  .cs-bento-cell:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Hero (strict 8px grid) */
 .cs-hero {
-  padding: 48px 0 36px;
+  padding: 48px 0 32px;
 }
 
 @media (min-width: 768px) {
   .cs-hero {
-    padding: 68px 0 44px;
+    padding: 72px 0 48px;
   }
 }
 
-.cs-badge {
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--cs-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--cs-accent);
-  padding: 5px 10px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--cs-accent) 36%, var(--cs-border));
-  background: color-mix(in srgb, var(--cs-accent) 10%, transparent);
-}
-
 .cs-hero-title {
-  margin: 18px 0 0;
-  max-width: 780px;
-  font-size: clamp(28px, 4.6vw, 48px);
+  margin: 16px 0 0;
+  max-width: 22ch;
+  font-size: clamp(30px, 4.8vw, 52px);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .cs-hero-desc {
   margin: 16px 0 0;
-  max-width: 640px;
+  max-width: 60ch;
   font-size: 16px;
   line-height: 1.6;
   color: var(--cs-muted);
@@ -283,23 +314,22 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.cs-stats {
+.cs-stats-matrix {
   margin-top: 32px;
-  padding-top: 22px;
-  border-top: 1px solid var(--cs-border-subtle);
-  display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
 }
 
 @media (min-width: 640px) {
-  .cs-stats {
+  .cs-stats-matrix {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 20px;
   }
+}
+
+.cs-stat-cell {
+  padding: 16px 24px;
 }
 
 .cs-stat-val {
@@ -310,7 +340,7 @@ button:focus-visible {
 }
 
 .cs-stat-lbl {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 13px;
   color: var(--cs-muted);
   text-wrap: pretty;
@@ -318,23 +348,23 @@ button:focus-visible {
 
 /* Sections */
 .cs-section {
-  padding: 44px 0;
-  border-top: 1px solid var(--cs-border-subtle);
+  padding: 56px 0;
+  border-top: 1px solid var(--cs-hairline);
 }
 
 @media (min-width: 768px) {
   .cs-section {
-    padding: 64px 0;
+    padding: 80px 0;
   }
 }
 
 .cs-demo-section {
-  padding-top: 32px;
+  padding-top: 24px;
   border-top: none;
 }
 
 .cs-section-head {
-  max-width: 680px;
+  max-width: 62ch;
   margin-bottom: 24px;
 }
 
@@ -349,9 +379,9 @@ button:focus-visible {
 
 .cs-h2 {
   margin: 8px 0 0;
-  font-size: clamp(22px, 3vw, 30px);
+  font-size: clamp(22px, 3vw, 32px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
@@ -360,12 +390,13 @@ button:focus-visible {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.3;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
 .cs-lead {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: 15px;
   line-height: 1.6;
   color: var(--cs-muted);
@@ -374,24 +405,30 @@ button:focus-visible {
 
 /* Live Demo Frame */
 .cs-demo-frame {
-  border-radius: 16px;
-  border: 1px solid var(--cs-border);
+  border-radius: 12px;
+  border: 1px solid var(--cs-hairline);
   background: var(--cs-surface);
   overflow: hidden;
-  box-shadow: 0 20px 56px -28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 56px -32px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-theme="light"] .cs-demo-frame {
-  box-shadow: 0 18px 48px -28px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 20px 48px -32px rgba(15, 23, 42, 0.14);
 }
 
 .cs-agent-bar {
   padding: 12px 16px;
   background: var(--cs-surface-2);
-  border-bottom: 1px solid var(--cs-border);
+  border-bottom: 1px solid var(--cs-hairline);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .cs-agent-bar {
+    padding: 16px 24px;
+  }
 }
 
 .cs-agent-top {
@@ -399,12 +436,11 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cs-agent-id {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -423,28 +459,18 @@ button:focus-visible {
   color: var(--cs-fg);
 }
 
-.cs-agent-uri {
-  font-family: var(--cs-mono);
-  font-size: 11px;
-  color: var(--cs-muted);
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1px solid var(--cs-border);
-  background: var(--cs-surface);
-}
-
 .cs-agent-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .cs-sim-btn {
   font-size: 12px;
   font-weight: 500;
-  padding: 5px 10px;
-  border-radius: 7px;
+  padding: 6px 10px;
+  border-radius: 8px;
   border: 1px solid var(--cs-border);
   background: var(--cs-surface);
   color: var(--cs-fg);
@@ -460,10 +486,12 @@ button:focus-visible {
 .cs-sim-btn-quiet {
   color: var(--cs-muted);
   background: transparent;
+  border-color: transparent;
 }
 
 .cs-sim-btn-quiet:hover {
   color: var(--cs-fg);
+  border-color: var(--cs-border);
 }
 
 .cs-agent-log {
@@ -471,7 +499,7 @@ button:focus-visible {
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--cs-muted);
-  padding: 7px 10px;
+  padding: 8px 12px;
   border-radius: 8px;
   background: var(--cs-bg);
   border: 1px solid var(--cs-border-subtle);
@@ -489,24 +517,29 @@ button:focus-visible {
   min-width: 0;
 }
 
-/* Override desk list max-height slightly when embedded inside site */
 .cs-desk-mount .pd-list-scroll {
   max-height: 560px;
 }
 
 /* Live File Inspector */
 .cs-inspector {
-  border-top: 1px solid var(--cs-border);
+  border-top: 1px solid var(--cs-hairline);
   background: var(--cs-surface-2);
 }
 
 .cs-inspector-bar {
-  padding: 10px 16px;
+  padding: 12px 16px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .cs-inspector-bar {
+    padding: 12px 24px;
+  }
 }
 
 .cs-inspector-toggle {
@@ -516,7 +549,7 @@ button:focus-visible {
   border: none;
   background: transparent;
   padding: 4px 0;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--cs-fg);
   cursor: pointer;
@@ -535,17 +568,19 @@ button:focus-visible {
   font-family: var(--cs-mono);
   font-size: 11px;
   color: var(--cs-success);
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--cs-success) 38%, transparent);
-  background: color-mix(in srgb, var(--cs-success) 10%, transparent);
 }
 
 .cs-inspector-body {
   padding: 0 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .cs-inspector-body {
+    padding: 0 24px 24px;
+  }
 }
 
 .cs-inspector-tabs {
@@ -566,7 +601,7 @@ button:focus-visible {
   font-family: var(--cs-mono);
   font-size: 11.5px;
   font-weight: 500;
-  padding: 5px 10px;
+  padding: 6px 10px;
   border-radius: 6px;
   cursor: pointer;
 }
@@ -578,8 +613,8 @@ button:focus-visible {
 
 .cs-code-pane {
   margin: 0;
-  padding: 14px 16px;
-  border-radius: 10px;
+  padding: 16px;
+  border-radius: 8px;
   border: 1px solid var(--cs-border-subtle);
   background: var(--cs-bg);
   color: var(--cs-fg);
@@ -591,70 +626,76 @@ button:focus-visible {
   white-space: pre;
 }
 
-/* Problem / Solution Cards */
-.cs-two-col {
-  display: grid;
+/* Problem / Solution 1px Hairline Split */
+.cs-two-col-matrix {
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
 }
 
 @media (min-width: 768px) {
-  .cs-two-col {
+  .cs-two-col-matrix {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
   }
 }
 
-.cs-card {
-  padding: 22px;
-  border-radius: 14px;
-  border: 1px solid var(--cs-border);
-  background: var(--cs-surface);
+.cs-compare-cell {
+  padding: 24px;
 }
 
-.cs-card-muted {
+.cs-compare-before {
   background: color-mix(in srgb, var(--cs-surface) 75%, var(--cs-bg));
 }
 
-.cs-card-accent {
-  border-color: color-mix(in srgb, var(--cs-accent) 45%, var(--cs-border));
-}
-
-.cs-bullet-list {
-  margin: 14px 0 0;
-  padding-left: 18px;
+.cs-compare-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   font-size: 14px;
   line-height: 1.55;
   color: var(--cs-muted);
   text-wrap: pretty;
 }
 
-.cs-card-accent .cs-bullet-list {
+.cs-compare-list li {
+  position: relative;
+  padding-left: 20px;
+}
+
+.cs-compare-before .cs-compare-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--cs-muted);
+  opacity: 0.7;
+}
+
+.cs-compare-after .cs-compare-list {
   color: var(--cs-fg);
 }
 
-/* Design Decisions Grid */
-.cs-cards-grid {
-  display: grid;
+.cs-compare-after .cs-compare-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: var(--cs-success);
+  font-weight: 600;
+}
+
+/* Design Decisions 2x2 Hairline Matrix */
+.cs-decisions-matrix {
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
 }
 
 @media (min-width: 768px) {
-  .cs-cards-grid {
+  .cs-decisions-matrix {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px;
   }
 }
 
 .cs-decision-card {
-  padding: 22px;
-  border-radius: 14px;
-  border: 1px solid var(--cs-border);
-  background: var(--cs-surface);
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -675,19 +716,70 @@ button:focus-visible {
   text-wrap: pretty;
 }
 
-/* Architecture Diagram & Specs */
+/* Architecture Diagram (Desktop SVG + Mobile Vertical Flow) */
 .cs-diagram-card {
-  padding: 20px;
-  border-radius: 14px;
-  border: 1px solid var(--cs-border);
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--cs-hairline);
   background: var(--cs-surface);
-  overflow-x: auto;
+}
+
+.cs-diagram-desktop {
+  display: none;
+}
+
+.cs-diagram-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .cs-diagram-desktop {
+    display: block;
+  }
+  .cs-diagram-mobile {
+    display: none;
+  }
+}
+
+.cs-flow-node {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--cs-hairline);
+  background: var(--cs-surface);
+}
+
+.cs-flow-node-accent {
+  border-color: var(--cs-accent);
+  background: color-mix(in srgb, var(--cs-accent) 7%, var(--cs-surface));
+}
+
+.cs-flow-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cs-fg);
+}
+
+.cs-flow-sub {
+  margin-top: 4px;
+  font-family: var(--cs-mono);
+  font-size: 11.5px;
+  color: var(--cs-muted);
+  text-wrap: pretty;
+}
+
+.cs-flow-edge {
+  padding: 2px 0;
+  text-align: center;
+  font-family: var(--cs-mono);
+  font-size: 11px;
+  color: var(--cs-accent);
 }
 
 .cs-arch-svg {
   display: block;
   width: 100%;
-  min-width: 620px;
   height: auto;
   color: var(--cs-muted);
 }
@@ -728,40 +820,37 @@ button:focus-visible {
   stroke-width: 1.5;
 }
 
-.cs-specs-grid {
-  margin-top: 18px;
-  display: grid;
+/* Architecture Specs 3x2 Hairline Matrix */
+.cs-specs-matrix {
+  margin-top: 16px;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
 }
 
 @media (min-width: 640px) {
-  .cs-specs-grid {
+  .cs-specs-matrix {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 960px) {
-  .cs-specs-grid {
+  .cs-specs-matrix {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 .cs-spec-item {
-  padding: 16px 18px;
-  border-radius: 12px;
-  border: 1px solid var(--cs-border-subtle);
-  background: var(--cs-surface);
+  padding: 20px 24px;
 }
 
 .cs-spec-label {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--cs-fg);
+  text-wrap: balance;
 }
 
 .cs-spec-detail {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   font-size: 13px;
   line-height: 1.55;
   color: var(--cs-muted);
@@ -770,13 +859,19 @@ button:focus-visible {
 
 /* Install */
 .cs-install-card {
-  padding: 18px;
-  border-radius: 14px;
-  border: 1px solid var(--cs-border);
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--cs-hairline);
   background: var(--cs-surface);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .cs-install-card {
+    padding: 24px;
+  }
 }
 
 .cs-install-head {
@@ -784,7 +879,7 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .cs-install-code {
@@ -793,8 +888,8 @@ button:focus-visible {
 
 /* Footer */
 .cs-footer {
-  padding: 28px 0 40px;
-  border-top: 1px solid var(--cs-border-subtle);
+  padding: 32px 0 48px;
+  border-top: 1px solid var(--cs-hairline);
   font-size: 13px;
   color: var(--cs-muted);
 }
@@ -804,13 +899,13 @@ button:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
 }
 
 .cs-footer-links {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
 }
 
 .cs-footer-links a:hover {
@@ -819,9 +914,6 @@ button:focus-visible {
 
 @media (max-width: 639px) {
   .cs-nav-gh {
-    display: none;
-  }
-  .cs-agent-uri {
     display: none;
   }
 }

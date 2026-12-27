@@ -122,7 +122,7 @@ function renderSiteCopy(): void {
     }
   });
 
-  // Architecture SVG labels
+  // Architecture SVG + mobile flow labels
   byId('svgHostTitle').textContent = s.archDiagramHost;
   byId('svgHostSub').textContent = s.archDiagramHostSub;
   byId('svgServerTitle').textContent = s.archDiagramServer;
@@ -131,6 +131,14 @@ function renderSiteCopy(): void {
   byId('svgDiskSub').textContent = s.archDiagramDiskSub;
   byId('svgUiTitle').textContent = s.archDiagramUi;
   byId('svgUiSub').textContent = s.archDiagramUiSub;
+  byId('mobHostTitle').textContent = s.archDiagramHost;
+  byId('mobHostSub').textContent = s.archDiagramHostSub;
+  byId('mobServerTitle').textContent = s.archDiagramServer;
+  byId('mobServerSub').textContent = s.archDiagramServerSub;
+  byId('mobDiskTitle').textContent = s.archDiagramDisk;
+  byId('mobDiskSub').textContent = s.archDiagramDiskSub;
+  byId('mobUiTitle').textContent = s.archDiagramUi;
+  byId('mobUiSub').textContent = s.archDiagramUiSub;
 
   // Before / After lists
   beforeList.innerHTML = '';
@@ -150,7 +158,7 @@ function renderSiteCopy(): void {
   designGrid.innerHTML = '';
   for (const card of s.designCards) {
     const article = document.createElement('article');
-    article.className = 'cs-decision-card';
+    article.className = 'cs-bento-cell cs-decision-card';
     article.innerHTML = `
       <span class="cs-decision-num">${card.num}</span>
       <h3 class="cs-h3"></h3>
@@ -165,7 +173,7 @@ function renderSiteCopy(): void {
   archGrid.innerHTML = '';
   for (const spec of s.archSpecs) {
     const div = document.createElement('div');
-    div.className = 'cs-spec-item';
+    div.className = 'cs-bento-cell cs-spec-item';
     div.innerHTML = `<div class="cs-spec-label"></div><p class="cs-spec-detail"></p>`;
     div.querySelector('.cs-spec-label')!.textContent = spec.label;
     div.querySelector('.cs-spec-detail')!.textContent = spec.detail;

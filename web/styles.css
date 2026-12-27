@@ -825,8 +825,8 @@
   color: var(--pd-danger);
 }
 
-/* Desktop breakpoint */
-@media (min-width: 768px) {
+/* Desktop breakpoint — keep detail card roomy on narrow tablets (768–899px) */
+@media (min-width: 900px) {
   .pd-root .pd-mobile-nav {
     display: none;
   }
@@ -836,7 +836,7 @@
   }
 
   .pd-root .pd-grid {
-    grid-template-columns: 368px minmax(0, 1fr);
+    grid-template-columns: 332px minmax(0, 1fr);
     gap: 20px;
   }
 
@@ -877,7 +877,13 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (min-width: 1060px) {
+  .pd-root .pd-grid {
+    grid-template-columns: 368px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
   .pd-root .pd-detail-pane.is-mobile-hidden {
     display: none;
   }

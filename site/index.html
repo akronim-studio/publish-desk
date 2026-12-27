@@ -69,7 +69,7 @@
     <!-- Hero -->
     <section class="cs-hero">
       <div class="cs-wrap">
-        <div class="cs-badge" data-i18n="heroBadge">Open Source · MCP App (SEP-1865) · MIT</div>
+        <div class="cs-eyebrow" data-i18n="heroBadge">Open Source · MCP App (SEP-1865) · MIT</div>
         <h1 class="cs-hero-title" data-i18n="heroTitle"></h1>
         <p class="cs-hero-desc" data-i18n="heroDesc"></p>
 
@@ -84,16 +84,16 @@
           ></a>
         </div>
 
-        <div class="cs-stats">
-          <div class="cs-stat">
+        <div class="cs-bento cs-stats-matrix">
+          <div class="cs-bento-cell cs-stat-cell">
             <div class="cs-stat-val" data-i18n="stat1Value"></div>
             <div class="cs-stat-lbl" data-i18n="stat1Label"></div>
           </div>
-          <div class="cs-stat">
+          <div class="cs-bento-cell cs-stat-cell">
             <div class="cs-stat-val" data-i18n="stat2Value"></div>
             <div class="cs-stat-lbl" data-i18n="stat2Label"></div>
           </div>
-          <div class="cs-stat">
+          <div class="cs-bento-cell cs-stat-cell">
             <div class="cs-stat-val" data-i18n="stat3Value"></div>
             <div class="cs-stat-lbl" data-i18n="stat3Label"></div>
           </div>
@@ -111,13 +111,12 @@
         </div>
 
         <div class="cs-demo-frame">
-          <!-- Simulated AI Agent Bar -->
+          <!-- Decluttered AI Agent Bar -->
           <div class="cs-agent-bar">
             <div class="cs-agent-top">
               <div class="cs-agent-id">
                 <span class="cs-live-dot" aria-hidden="true"></span>
                 <span class="cs-agent-label" data-i18n="simLabel"></span>
-                <span class="cs-agent-uri">ui://publish-desk/app.html</span>
               </div>
               <div class="cs-agent-actions">
                 <button id="simQueryBtn" type="button" class="cs-sim-btn" data-i18n="simBtnQuery"></button>
@@ -166,14 +165,14 @@
           <h2 class="cs-h2" data-i18n="problemTitle"></h2>
         </div>
 
-        <div class="cs-two-col">
-          <article class="cs-card cs-card-muted">
+        <div class="cs-bento cs-two-col-matrix">
+          <article class="cs-bento-cell cs-compare-cell cs-compare-before">
             <h3 class="cs-h3" data-i18n="beforeTitle"></h3>
-            <ul id="beforeList" class="cs-bullet-list"></ul>
+            <ul id="beforeList" class="cs-compare-list"></ul>
           </article>
-          <article class="cs-card cs-card-accent">
+          <article class="cs-bento-cell cs-compare-cell cs-compare-after">
             <h3 class="cs-h3" data-i18n="afterTitle"></h3>
-            <ul id="afterList" class="cs-bullet-list"></ul>
+            <ul id="afterList" class="cs-compare-list"></ul>
           </article>
         </div>
       </div>
@@ -188,7 +187,7 @@
           <p class="cs-lead" data-i18n="designLead"></p>
         </div>
 
-        <div id="designGrid" class="cs-cards-grid"></div>
+        <div id="designGrid" class="cs-bento cs-decisions-matrix"></div>
       </div>
     </section>
 
@@ -201,7 +200,8 @@
           <p class="cs-lead" data-i18n="archLead"></p>
         </div>
 
-        <div class="cs-diagram-card">
+        <!-- Desktop Horizontal Architecture SVG -->
+        <div class="cs-diagram-card cs-diagram-desktop">
           <svg class="cs-arch-svg" viewBox="0 0 1000 220" role="img" aria-label="Publish Desk MCP Apps Architecture">
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -209,35 +209,30 @@
               </marker>
             </defs>
 
-            <!-- Node 1: Host / Agent -->
             <g class="cs-svg-node">
               <rect x="10" y="22" width="256" height="84" rx="12" class="cs-svg-box" />
               <text id="svgHostTitle" x="138" y="56" text-anchor="middle" class="cs-svg-title"></text>
               <text id="svgHostSub" x="138" y="79" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
-            <!-- Node 2: MCP Server -->
             <g class="cs-svg-node">
               <rect x="374" y="22" width="252" height="84" rx="12" class="cs-svg-box cs-svg-box-accent" />
               <text id="svgServerTitle" x="500" y="56" text-anchor="middle" class="cs-svg-title"></text>
               <text id="svgServerSub" x="500" y="79" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
-            <!-- Node 3: Local SSOT -->
             <g class="cs-svg-node">
               <rect x="734" y="22" width="256" height="84" rx="12" class="cs-svg-box" />
               <text id="svgDiskTitle" x="862" y="56" text-anchor="middle" class="cs-svg-title"></text>
               <text id="svgDiskSub" x="862" y="79" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
-            <!-- Node 4: Sandboxed UI -->
             <g class="cs-svg-node">
               <rect x="326" y="142" width="348" height="64" rx="12" class="cs-svg-box" />
               <text id="svgUiTitle" x="500" y="170" text-anchor="middle" class="cs-svg-title"></text>
               <text id="svgUiSub" x="500" y="190" text-anchor="middle" class="cs-svg-sub"></text>
             </g>
 
-            <!-- Connectors -->
             <line x1="270" y1="64" x2="368" y2="64" class="cs-svg-line" marker-start="url(#arrow)" marker-end="url(#arrow)" />
             <text x="319" y="53" text-anchor="middle" class="cs-svg-edge">JSON-RPC stdio</text>
 
@@ -249,7 +244,30 @@
           </svg>
         </div>
 
-        <div id="archGrid" class="cs-specs-grid"></div>
+        <!-- Mobile Vertical Zero-Scroll Architecture Flow -->
+        <div class="cs-diagram-mobile" aria-label="Publish Desk MCP Apps Architecture">
+          <div class="cs-flow-node">
+            <div id="mobHostTitle" class="cs-flow-title"></div>
+            <div id="mobHostSub" class="cs-flow-sub"></div>
+          </div>
+          <div class="cs-flow-edge">↕ JSON-RPC stdio</div>
+          <div class="cs-flow-node cs-flow-node-accent">
+            <div id="mobServerTitle" class="cs-flow-title"></div>
+            <div id="mobServerSub" class="cs-flow-sub"></div>
+          </div>
+          <div class="cs-flow-edge">↕ atomic fsync</div>
+          <div class="cs-flow-node">
+            <div id="mobDiskTitle" class="cs-flow-title"></div>
+            <div id="mobDiskSub" class="cs-flow-sub"></div>
+          </div>
+          <div class="cs-flow-edge">↕ postMessage · app_*</div>
+          <div class="cs-flow-node">
+            <div id="mobUiTitle" class="cs-flow-title"></div>
+            <div id="mobUiSub" class="cs-flow-sub"></div>
+          </div>
+        </div>
+
+        <div id="archGrid" class="cs-bento cs-specs-matrix"></div>
       </div>
     </section>
 
