@@ -1,6 +1,6 @@
 {
   "name": "publish-desk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local-first MCP App publishing control desk for short-form vertical video series (TikTok, Reels, Shorts, Telegram).",
   "license": "MIT",
   "type": "module",

@@ -1,7 +1,7 @@
 {
   "name": "publish-desk",
   "displayName": "Publish Desk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local-first publishing control desk for short-form vertical video (TikTok, Reels, Shorts, Telegram): shared publish-state.json across AI chats, 00:00 covers, 1-click copy, and cross-platform file reveal.",
   "logo": "assets/logo.svg",
   "author": {
