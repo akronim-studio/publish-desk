@@ -332,5 +332,88 @@ copyInstallBtn.addEventListener('click', () => {
   });
 });
 
+function setupNavScrollspy(): void {
+  const nav = document.querySelector<HTMLElement>('.cs-nav');
+  const brandLink = document.querySelector<HTMLAnchorElement>('.cs-brand');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.cs-nav-links a[href^="#"]'));
+  const sections = links
+    .map((link) => {
+      const id = link.getAttribute('href')?.slice(1) || '';
+      const el = id ? document.getElementById(id) : null;
+      return el ? { id, el, link } : null;
+    })
+    .filter((entry): entry is { id: string; el: HTMLElement; link: HTMLAnchorElement } => entry !== null);
+
+  if (sections.length === 0) return;
+
+  let activeId: string | null = null;
+  let lockUntil = 0;
+  let rafId = 0;
+
+  function applyActive(nextId: string | null): void {
+    if (nextId === activeId) return;
+    activeId = nextId;
+    for (const s of sections) {
+      const isCurrent = s.id === nextId;
+      s.link.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        s.link.setAttribute('aria-current', 'location');
+      } else {
+        s.link.removeAttribute('aria-current');
+      }
+    }
+  }
+
+  function computeActive(): void {
+    rafId = 0;
+    if (Date.now() < lockUntil) return;
+
+    const navHeight = nav ? nav.getBoundingClientRect().height : 64;
+    const threshold = navHeight + 80;
+    const atBottom =
+      window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+
+    if (atBottom) {
+      applyActive(sections[sections.length - 1].id);
+      return;
+    }
+
+    if (sections[0].el.getBoundingClientRect().top > threshold) {
+      applyActive(null);
+      return;
+    }
+
+    let current: string | null = null;
+    for (const s of sections) {
+      if (s.el.getBoundingClientRect().top <= threshold) {
+        current = s.id;
+      }
+    }
+    applyActive(current);
+  }
+
+  function scheduleCompute(): void {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(computeActive);
+  }
+
+  for (const s of sections) {
+    s.link.addEventListener('click', () => {
+      applyActive(s.id);
+      lockUntil = Date.now() + 650;
+    });
+  }
+
+  brandLink?.addEventListener('click', () => {
+    applyActive(null);
+    lockUntil = Date.now() + 650;
+  });
+
+  window.addEventListener('scroll', scheduleCompute, { passive: true });
+  window.addEventListener('resize', scheduleCompute, { passive: true });
+  computeActive();
+}
+
 renderSiteCopy();
 setAgentLog(getSiteStrings(currentLocale).simReadyLog);
+setupNavScrollspy();
