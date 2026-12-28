@@ -50,8 +50,13 @@ html, body {
   font-family: var(--cs-font);
   font-size: 15px;
   line-height: 1.55;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+main[id],
+section[id] {
+  scroll-margin-top: 72px;
 }
 
 a {
