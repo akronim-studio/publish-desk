@@ -27,7 +27,19 @@ const MCP_SNIPPET = `{
   }
 }`;
 
-let currentLocale: Locale = 'en';
+function resolveInitialLocale(): Locale {
+  try {
+    const ql = new URLSearchParams(window.location.search).get('lang');
+    if (ql === 'ru' || ql === 'en') return ql;
+    const hl = window.location.hash.replace(/^#/, '');
+    if (hl === 'ru' || hl === 'en') return hl;
+  } catch {
+    // ignore malformed URLs
+  }
+  return 'en';
+}
+
+let currentLocale: Locale = resolveInitialLocale();
 let currentTheme: 'dark' | 'light' = 'dark';
 let inspectorOpen = false;
 let inspectorTab: 'json' | 'md' = 'json';
@@ -185,6 +197,15 @@ function renderSiteCopy(): void {
   langEnBtn.setAttribute('aria-pressed', currentLocale === 'en' ? 'true' : 'false');
   langRuBtn.classList.toggle('is-active', currentLocale === 'ru');
   langRuBtn.setAttribute('aria-pressed', currentLocale === 'ru' ? 'true' : 'false');
+
+  // Keep footer portfolio return link synced with current locale
+  const portfolioLink = document.querySelector<HTMLAnchorElement>('a[data-i18n="footerPortfolio"]');
+  if (portfolioLink) {
+    portfolioLink.href =
+      currentLocale === 'en'
+        ? 'https://akronim-studio.pages.dev/?lang=en#works'
+        : 'https://akronim-studio.pages.dev/#works';
+  }
 
   // Theme button aria
   themeToggleBtn.setAttribute('aria-label', currentTheme === 'dark' ? s.themeToLight : s.themeToDark);

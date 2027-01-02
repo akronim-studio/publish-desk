@@ -185,7 +185,7 @@ const EN: SiteStrings = {
   installTabMcp: 'Any MCP Apps Client',
   copySnippet: 'Copy',
   copiedSnippet: 'Copied ✓',
-  footerBuiltBy: 'Designed and built by David Akronim · Akronim Studio',
+  footerBuiltBy: 'Designed and built by David Akronim',
   footerPortfolio: 'Portfolio',
   footerLicense: 'MIT License',
 };
@@ -309,7 +309,7 @@ const RU: SiteStrings = {
   installTabMcp: 'Любой MCP Apps хост',
   copySnippet: 'Копировать',
   copiedSnippet: 'Скопировано ✓',
-  footerBuiltBy: 'Дизайн и\u00a0разработка: David Akronim · Akronim Studio',
+  footerBuiltBy: 'Дизайн и\u00a0разработка: David Akronim',
   footerPortfolio: 'Портфолио',
   footerLicense: 'Лицензия MIT',
 };

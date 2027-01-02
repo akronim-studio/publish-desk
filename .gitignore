@@ -4,6 +4,7 @@ dist-site/
 release/
 .data/
 .board/
+.wrangler/
 .pii-blocklist.local
 .DS_Store
 *.log
